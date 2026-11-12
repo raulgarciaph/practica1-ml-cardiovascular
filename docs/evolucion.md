@@ -31,7 +31,24 @@ La variable objetivo `riesgo_cardiovascular` no está equilibrada:
 | 2 | Riesgo alto | 20,01 |
 
 ## 2026-11-11 · Análisis exploratorio: estructura (#1)
+
 - 4 variables con un 5–8 % de ausentes: `horas_sueno_diarias`, `proteina_c_reactiva`, `colesterol_ldl` y `glucosa_ayunas`.
 - 533 pacientes (23,6 %) tienen al menos un ausente; a la mayoría solo les falta un dato.
 - Por clase, los porcentajes son parecidos. La mayor diferencia es en `glucosa_ayunas` (4,4 % en riesgo bajo frente a 6,9 % en riesgo alto), que es pequeña.
 - **Decisión:** no eliminar pacientes (se perdería casi una cuarta parte del dataset) → **imputar**.
+
+
+## 2026-11-12 · Análisis exploratorio: valores imposibles (#1)
+
+Se han estudiado los valores que no pueden existir por la física, por la definición de la variable o por la población del estudio (adultos).
+
+**Valores imposibles detectados**
+- Negativos en `colesterol_hdl`, `trigliceridos` y `consumo_alcohol_semanal`.
+- `edad` < 18 en un estudio de población adulta.
+- `indice_masa_corporal` < 12.
+- `frecuencia_ejercicio_semanal` > 7 días por semana.
+- `frecuencia_cardiaca_reposo` < 30 lpm.
+
+**Decisiones**
+- `perimetro_cintura` y `hemoglobina_glicosilada`: **sin límite**, pese a sus valores tan bajos. No hay un salto que los separe del resto, sino una cola continua → se tratarán como atípicos.
+- Los pacientes con cintura < 50 cm **no son coherentes con su IMC**. Pendiente: correlación entre cintura e IMC en todo el dataset (bloque 10).
