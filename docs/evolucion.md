@@ -52,3 +52,21 @@ Se han estudiado los valores que no pueden existir por la física, por la defini
 **Decisiones**
 - `perimetro_cintura` y `hemoglobina_glicosilada`: **sin límite**, pese a sus valores tan bajos. No hay un salto que los separe del resto, sino una cola continua → se tratarán como atípicos.
 - Los pacientes con cintura < 50 cm **no son coherentes con su IMC**. Pendiente: correlación entre cintura e IMC en todo el dataset (bloque 10).
+
+## 2026-11-13 · Análisis exploratorio: valores fuera de rango (#1)
+
+**Valores fuera de rango** (reglas definidas en `RANGOS_VALIDOS`):
+
+| Variable | Regla | Pacientes |
+|---|---|---|
+| `edad` | < 18 | 4 |
+| `colesterol_hdl` | < 0 | 4 |
+| `trigliceridos` | < 0 | 4 |
+| `consumo_alcohol_semanal` | < 0 | 177 |
+| `frecuencia_ejercicio_semanal` | > 7 | 41 |
+| `indice_masa_corporal` | < 12 | 13 |
+| `frecuencia_cardiaca_reposo` | < 30 | 2 |
+
+**Decisiones**
+- HDL y triglicéridos: no hay ceros exactos, así que basta con detectar los negativos (`< 0`).
+- `consumo_alcohol_semanal`: los 177 negativos forman una cola continua y solo hay 7 ceros en todo el dataset. Se recortaran a 0 para no tratarlos como ausentes.
