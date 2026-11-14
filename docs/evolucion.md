@@ -100,3 +100,8 @@ Se han estudiado los valores que no pueden existir por la física, por la defini
 - Booleanas (solo 0/1) y nominales (solo los valores del enunciado) sin errores de calidad.
 - Las 5 booleanas casi duplican el % de riesgo alto. Estatinas y antihipertensivos: asociación no causal (se recetan a quien ya tiene riesgo).
 - **Codificación decidida:** `nivel_actividad` → ordinal (orden a mano); `tipo_alimentacion` y `antecedentes_familiares_tipo` → one-hot.
+
+## 2026-11-14 · Análisis exploratorio: correlaciones e incoherencias (#1)
+- Las variables numéricas son independientes entre sí (correlación máxima 0,11), incluso parejas que en la clínica están muy relacionadas: cintura ↔ IMC (0,04) y glucosa ↔ HbA1c (0,05).
+- Incoherencias entre variables: LDL + HDL > colesterol total en el 24,8 %, antihipertensivos sin hipertensión en el 21,2 %, diastólica ≥ sistólica en el 2,0 %…
+- **Decisión:** no corregir las incoherencias (no se sabe qué variable es la errónea) y documentarlas como limitación. No hace falta selección de características (no hay redundancia).
