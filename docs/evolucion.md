@@ -82,3 +82,16 @@ Se han estudiado los valores que no pueden existir por la física, por la defini
 |---|---|
 | Convertir en `NaN` e imputar | `edad`, `colesterol_hdl`, `trigliceridos`, `indice_masa_corporal`, `frecuencia_cardiaca_reposo` |
 | Recortar al límite | `consumo_alcohol_semanal` (a 0), `frecuencia_ejercicio_semanal` (a 7) |
+
+## 2026-11-14 · Análisis exploratorio: valores atípicos (#1)
+
+- Regla de 1,5·IQR. 5 variables concentran los atípicos: colesterol total, ácido úrico, sistólica, triglicéridos y PCR.
+- Sus atípicos por arriba se reparten por clase como el dataset (≈ 50/30/20), **salvo la PCR**: 32,6 % de riesgo alto frente al 20 %.
+- **Decisión:** no eliminar pacientes; reducir la influencia de los atípicos con `RobustScaler`. Variante opcional: recortar al IQR las 4 variables "de ruido" (no la PCR).
+- Librería añadida: matplotlib (boxplots).
+
+## 2026-11-14 · Análisis exploratorio: distribuciones por clase (#1)
+- Las 19 variables numéricas varían de forma monótona con el riesgo y en la dirección clínica esperada.
+- Ninguna separa las clases por sí sola (diferencias de medianas < 1 IQR). Las que más: alcohol, HbA1c y PCR.
+- 5 variables asimétricas a la derecha (PCR, triglicéridos, colesterol total, sistólica y ácido úrico): sus atípicos son la cola de la distribución.
+- **Variante de preprocesado a comparar:** `log1p` en las 5 variables asimétricas.
