@@ -70,3 +70,15 @@ Se han estudiado los valores que no pueden existir por la física, por la defini
 **Decisiones**
 - HDL y triglicéridos: no hay ceros exactos, así que basta con detectar los negativos (`< 0`).
 - `consumo_alcohol_semanal`: los 177 negativos forman una cola continua y solo hay 7 ceros en todo el dataset. Se recortaran a 0 para no tratarlos como ausentes.
+
+## 2026-11-14 · Análisis exploratorio: cierre de valores imposibles (#1)
+
+- `frecuencia_ejercicio_semanal`: los 41 valores > 7 están casi todos pegados al límite y solo hay 5 sietes exactos. Mismo patrón que el alcohol → **se recortarán a 7**.
+- La variable tiene decimales pese a medirse en días por semana → se interpreta como una media semanal.
+
+**Tratamiento decidido para los valores imposibles**
+
+| Tratamiento | Variables |
+|---|---|
+| Convertir en `NaN` e imputar | `edad`, `colesterol_hdl`, `trigliceridos`, `indice_masa_corporal`, `frecuencia_cardiaca_reposo` |
+| Recortar al límite | `consumo_alcohol_semanal` (a 0), `frecuencia_ejercicio_semanal` (a 7) |
