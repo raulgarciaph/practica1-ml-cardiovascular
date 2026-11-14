@@ -125,3 +125,10 @@ Se han estudiado los valores que no pueden existir por la física, por la defini
 - Se comparan dos estrategias: mediana (`SimpleImputer`) y KNN (`KNNImputer`, k = 5, con `RobustScaler` antes).
 - La mediana pone el mismo valor a todos los huecos; KNN adapta el relleno a cada paciente.
 - Las dos quedan como variantes de preprocesado; las elegirá la validación cruzada.
+
+### 2026-11-14 · Preprocesado completo (bloque 16)
+
+- Columnas separadas en 4 grupos: 19 continuas, 5 binarias, 1 ordinal (`nivel_actividad`) y 2 nominales.
+- `ColumnTransformer`: continuas → RobustScaler + imputación; binarias sin cambios; ordinal con orden explícito; nominales con one-hot.
+- Función `crear_preprocesador("mediana" | "knn")` que monta el pipeline completo (corrector + ColumnTransformer).
+- Resultado: 33 columnas y 0 nulos en las dos variantes.
