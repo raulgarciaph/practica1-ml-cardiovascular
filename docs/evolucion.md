@@ -105,3 +105,9 @@ Se han estudiado los valores que no pueden existir por la física, por la defini
 - Las variables numéricas son independientes entre sí (correlación máxima 0,11), incluso parejas que en la clínica están muy relacionadas: cintura ↔ IMC (0,04) y glucosa ↔ HbA1c (0,05).
 - Incoherencias entre variables: LDL + HDL > colesterol total en el 24,8 %, antihipertensivos sin hipertensión en el 21,2 %, diastólica ≥ sistólica en el 2,0 %…
 - **Decisión:** no corregir las incoherencias (no se sabe qué variable es la errónea) y documentarlas como limitación. No hace falta selección de características (no hay redundancia).
+
+### 2026-11-14 · Esquema de validación (bloque 13)
+
+- Se crea `notebooks/02_modelado.ipynb` para la validación, el preprocesado y los modelos.
+- Se separa un 20 % de test estratificado (451 pacientes), que no se usará hasta la evaluación final.
+- Sobre el 80 % de entrenamiento (1803), validación cruzada estratificada de 5 pliegues con semilla fija, común a todos los modelos para que la comparación sea justa.
