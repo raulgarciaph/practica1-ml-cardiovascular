@@ -3,3 +3,105 @@
 ## 2026-11-10 - Inicio, creación del entorno
 - Se ha creado el entorno de trabajo, .gitignore.
 - Creados 9 issues a partir del apartado 3 del enunciado.
+
+## 2026-11-10 · Análisis exploratorio: estructura (#1)
+
+### Estructura
+- **2254 pacientes y 28 variables**, como indica el enunciado.
+- Los tipos de las columnas coinciden con el diccionario del enunciado.
+- **Sin filas duplicadas.**
+
+### Problemática: valores nulos
+4 variables numéricas tienen valores ausentes:
+
+| Variable | Nulos | % del total |
+|---|---|---|
+| `horas_sueno_diarias` | 180 | 8,0 |
+| `proteina_c_reactiva` | 157 | 7,0 |
+| `colesterol_ldl` | 135 | 6,0 |
+| `glucosa_ayunas` | 112 | 5,0 |
+
+### Problemática: desequilibrio de clases
+La variable objetivo `riesgo_cardiovascular` no está equilibrada:
+
+| Clase | Significado | % |
+|---|---|---|
+| 0 | Riesgo bajo | 50,00 |
+| 1 | Riesgo moderado | 29,99 |
+| 2 | Riesgo alto | 20,01 |
+
+## 2026-11-11 · Análisis exploratorio: estructura (#1)
+
+- 4 variables con un 5–8 % de ausentes: `horas_sueno_diarias`, `proteina_c_reactiva`, `colesterol_ldl` y `glucosa_ayunas`.
+- 533 pacientes (23,6 %) tienen al menos un ausente; a la mayoría solo les falta un dato.
+- Por clase, los porcentajes son parecidos. La mayor diferencia es en `glucosa_ayunas` (4,4 % en riesgo bajo frente a 6,9 % en riesgo alto), que es pequeña.
+- **Decisión:** no eliminar pacientes (se perdería casi una cuarta parte del dataset) → **imputar**.
+
+
+## 2026-11-12 · Análisis exploratorio: valores imposibles (#1)
+
+Se han estudiado los valores que no pueden existir por la física, por la definición de la variable o por la población del estudio (adultos).
+
+**Valores imposibles detectados**
+- Negativos en `colesterol_hdl`, `trigliceridos` y `consumo_alcohol_semanal`.
+- `edad` < 18 en un estudio de población adulta.
+- `indice_masa_corporal` < 12.
+- `frecuencia_ejercicio_semanal` > 7 días por semana.
+- `frecuencia_cardiaca_reposo` < 30 lpm.
+
+**Decisiones**
+- `perimetro_cintura` y `hemoglobina_glicosilada`: **sin límite**, pese a sus valores tan bajos. No hay un salto que los separe del resto, sino una cola continua → se tratarán como atípicos.
+- Los pacientes con cintura < 50 cm **no son coherentes con su IMC**. Pendiente: correlación entre cintura e IMC en todo el dataset (bloque 10).
+
+## 2026-11-13 · Análisis exploratorio: valores fuera de rango (#1)
+
+**Valores fuera de rango** (reglas definidas en `RANGOS_VALIDOS`):
+
+| Variable | Regla | Pacientes |
+|---|---|---|
+| `edad` | < 18 | 4 |
+| `colesterol_hdl` | < 0 | 4 |
+| `trigliceridos` | < 0 | 4 |
+| `consumo_alcohol_semanal` | < 0 | 177 |
+| `frecuencia_ejercicio_semanal` | > 7 | 41 |
+| `indice_masa_corporal` | < 12 | 13 |
+| `frecuencia_cardiaca_reposo` | < 30 | 2 |
+
+**Decisiones**
+- HDL y triglicéridos: no hay ceros exactos, así que basta con detectar los negativos (`< 0`).
+- `consumo_alcohol_semanal`: los 177 negativos forman una cola continua y solo hay 7 ceros en todo el dataset. Se recortaran a 0 para no tratarlos como ausentes.
+
+## 2026-11-14 · Análisis exploratorio: cierre de valores imposibles (#1)
+
+- `frecuencia_ejercicio_semanal`: los 41 valores > 7 están casi todos pegados al límite y solo hay 5 sietes exactos. Mismo patrón que el alcohol → **se recortarán a 7**.
+- La variable tiene decimales pese a medirse en días por semana → se interpreta como una media semanal.
+
+**Tratamiento decidido para los valores imposibles**
+
+| Tratamiento | Variables |
+|---|---|
+| Convertir en `NaN` e imputar | `edad`, `colesterol_hdl`, `trigliceridos`, `indice_masa_corporal`, `frecuencia_cardiaca_reposo` |
+| Recortar al límite | `consumo_alcohol_semanal` (a 0), `frecuencia_ejercicio_semanal` (a 7) |
+
+## 2026-11-14 · Análisis exploratorio: valores atípicos (#1)
+
+- Regla de 1,5·IQR. 5 variables concentran los atípicos: colesterol total, ácido úrico, sistólica, triglicéridos y PCR.
+- Sus atípicos por arriba se reparten por clase como el dataset (≈ 50/30/20), **salvo la PCR**: 32,6 % de riesgo alto frente al 20 %.
+- **Decisión:** no eliminar pacientes; reducir la influencia de los atípicos con `RobustScaler`. Variante opcional: recortar al IQR las 4 variables "de ruido" (no la PCR).
+- Librería añadida: matplotlib (boxplots).
+
+## 2026-11-14 · Análisis exploratorio: distribuciones por clase (#1)
+- Las 19 variables numéricas varían de forma monótona con el riesgo y en la dirección clínica esperada.
+- Ninguna separa las clases por sí sola (diferencias de medianas < 1 IQR). Las que más: alcohol, HbA1c y PCR.
+- 5 variables asimétricas a la derecha (PCR, triglicéridos, colesterol total, sistólica y ácido úrico): sus atípicos son la cola de la distribución.
+- **Variante de preprocesado a comparar:** `log1p` en las 5 variables asimétricas.
+
+## 2026-11-14 · Análisis exploratorio: categóricas y booleanas (#1)
+- Booleanas (solo 0/1) y nominales (solo los valores del enunciado) sin errores de calidad.
+- Las 5 booleanas casi duplican el % de riesgo alto. Estatinas y antihipertensivos: asociación no causal (se recetan a quien ya tiene riesgo).
+- **Codificación decidida:** `nivel_actividad` → ordinal (orden a mano); `tipo_alimentacion` y `antecedentes_familiares_tipo` → one-hot.
+
+## 2026-11-14 · Análisis exploratorio: correlaciones e incoherencias (#1)
+- Las variables numéricas son independientes entre sí (correlación máxima 0,11), incluso parejas que en la clínica están muy relacionadas: cintura ↔ IMC (0,04) y glucosa ↔ HbA1c (0,05).
+- Incoherencias entre variables: LDL + HDL > colesterol total en el 24,8 %, antihipertensivos sin hipertensión en el 21,2 %, diastólica ≥ sistólica en el 2,0 %…
+- **Decisión:** no corregir las incoherencias (no se sabe qué variable es la errónea) y documentarlas como limitación. No hace falta selección de características (no hay redundancia).
