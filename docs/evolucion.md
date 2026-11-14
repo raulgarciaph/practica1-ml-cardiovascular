@@ -106,15 +106,22 @@ Se han estudiado los valores que no pueden existir por la física, por la defini
 - Incoherencias entre variables: LDL + HDL > colesterol total en el 24,8 %, antihipertensivos sin hipertensión en el 21,2 %, diastólica ≥ sistólica en el 2,0 %…
 - **Decisión:** no corregir las incoherencias (no se sabe qué variable es la errónea) y documentarlas como limitación. No hace falta selección de características (no hay redundancia).
 
-### 2026-11-14 · Esquema de validación (bloque 13)
+### 2026-11-14 · Esquema de validación
 
 - Se crea `notebooks/02_modelado.ipynb` para la validación, el preprocesado y los modelos.
 - Se separa un 20 % de test estratificado (451 pacientes), que no se usará hasta la evaluación final.
 - Sobre el 80 % de entrenamiento (1803), validación cruzada estratificada de 5 pliegues con semilla fija, común a todos los modelos para que la comparación sea justa.
 
-### 2026-11-14 · Valores imposibles y recortes (bloque 14)
+### 2026-11-14 · Valores imposibles y recortes
 
 - Función `corregir_valores` envuelta en `FunctionTransformer`.
 - Edad, HDL, triglicéridos, IMC y FC en reposo fuera de rango → NaN (22 en train).
 - Alcohol negativo → 0; ejercicio > 7 → 7.
 - Comprobado con tablas antes/después sobre `X_train`.
+
+### 2026-11-14 · Imputación
+
+- 9 variables numéricas con huecos en train: 4 con ausentes originales (LDL, glucosa, sueño, PCR) y 5 con los imposibles del bloque 14. Las variables de texto no tienen nulos.
+- Se comparan dos estrategias: mediana (`SimpleImputer`) y KNN (`KNNImputer`, k = 5, con `RobustScaler` antes).
+- La mediana pone el mismo valor a todos los huecos; KNN adapta el relleno a cada paciente.
+- Las dos quedan como variantes de preprocesado; las elegirá la validación cruzada.
