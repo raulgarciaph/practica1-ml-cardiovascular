@@ -95,3 +95,8 @@ Se han estudiado los valores que no pueden existir por la física, por la defini
 - Ninguna separa las clases por sí sola (diferencias de medianas < 1 IQR). Las que más: alcohol, HbA1c y PCR.
 - 5 variables asimétricas a la derecha (PCR, triglicéridos, colesterol total, sistólica y ácido úrico): sus atípicos son la cola de la distribución.
 - **Variante de preprocesado a comparar:** `log1p` en las 5 variables asimétricas.
+
+## 2026-11-14 · Análisis exploratorio: categóricas y booleanas (#1)
+- Booleanas (solo 0/1) y nominales (solo los valores del enunciado) sin errores de calidad.
+- Las 5 booleanas casi duplican el % de riesgo alto. Estatinas y antihipertensivos: asociación no causal (se recetan a quien ya tiene riesgo).
+- **Codificación decidida:** `nivel_actividad` → ordinal (orden a mano); `tipo_alimentacion` y `antecedentes_familiares_tipo` → one-hot.
