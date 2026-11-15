@@ -141,3 +141,36 @@ Se han estudiado los valores que no pueden existir por la física, por la defini
 - Se descarta el clasificador KNN como modelo, porque no admite pesos de clase.
 
 
+### 2026-11-15 · Métricas, búsqueda de hiperparámetros y regresión logística
+
+- Métricas: **F1 macro** (selección de hiperparámetros), **recall de riesgo alto** (métrica clínica clave: un falso negativo en riesgo alto es el error más grave) y **balanced accuracy**.
+- No se selecciona directamente por el recall de riesgo alto: un modelo que dijera "riesgo alto" a todos tendría recall 1 y sería inútil.
+- Función `evaluar`: `RandomizedSearchCV` (máx. 20 configuraciones) sobre el mismo `cv` de 5 pliegues, con `return_train_score` para detectar sobreajuste.
+- Error: el `Pipeline` de imblearn no admite pipelines anidados como pasos. Se corrige sacando los pasos del preprocesador (`.steps`) para dejar la cadena plana.
+- Regresión logística, en las 4 variantes: F1 macro ≈ 0.65 y recall de riesgo alto ≈ 0.78. Las diferencias entre variantes son menores que la desviación entre pliegues. Sin sobreajuste (train ≈ 0.68).
+
+
+### 2026-11-15 · Árbol, ensambles y elección del modelo final
+
+- Se crea `evaluar_variantes` para evaluar cada modelo en las 4 variantes (mediana/KNN × pesos/SMOTE) sin repetir código. Se usa un apartado del notebook por modelo.
+- Árbol de decisión: F1 macro ≈ 0.54. Es el peor y el que más sobreajusta; la búsqueda eligió hojas de 10–20 pacientes.
+- Random Forest: F1 macro 0.64–0.66. Mejora mucho al árbol, pero empata con la logística. Funciona mejor con pesos que con SMOTE.
+- HistGradientBoosting: F1 macro 0.655–0.661, el más estable entre variantes, pero recall de riesgo alto de 0.68–0.73. Eligió `min_samples_leaf = 40`, el borde del rango (posible mejora: más regularización).
+- AdaBoost: F1 macro 0.615–0.655. Algunas configuraciones fallaron (worse than random), porque los pesos de clase chocan con sus propios pesos. Es el único en el que SMOTE gana a los pesos.
+- Comparación de las 20 combinaciones: las 14 primeras empatan en F1 macro (0.638–0.661, dentro de la desviación).
+- Modelo final: **regresión logística con KNN y pesos**. Empata con Random Forest en F1 macro y recall de riesgo alto, pero su recall es estable en las 4 variantes (0.77–0.78), apenas sobreajusta (0.02 frente a 0.25) y es más simple e interpretable.
+
+
+### 2026-11-15 · Evaluación final con el test
+
+- Se entrena la regresión logística (KNN + pesos, C elegido por CV) con todo el train y se evalúa una única vez con el test.
+- Test: F1 macro 0.625, recall de riesgo alto 0.711, balanced accuracy 0.635. Algo por debajo de la CV (efecto de seleccionar el mejor de 20 combinaciones), sin desplome.
+- La clase moderada es la más difícil (F1 0.454). Solo 5 de 90 pacientes de riesgo alto se clasifican como bajo.
+- Los coeficientes son coherentes con la clínica: alcohol, HbA1c, hipertensión y tabaco suben el riesgo; ejercicio y función renal lo bajan. Estatinas y antihipertensivos son marcadores de tratamiento, no causas.
+
+
+### 2026-11-15 · Conclusiones y cierre del modelado
+
+- Cuatro modelos empatan en F1 macro (0.64–0.66) y el árbol queda por debajo (≈ 0.54). Se mantiene la regresión logística como modelo final por estabilidad, poco sobreajuste e interpretabilidad.
+- Que los ensambles no mejoren a un modelo lineal indica que el riesgo se explica como una suma de efectos pequeños de muchas variables.
+- Limitaciones: la clase moderada es difícil de separar, las incoherencias entre variables del EDA no se corrigen porque no se sabe cuál de las dos es la errónea (dataset probablemente sintético). En HistGradientBoosting `min_samples_leaf` quedó en el borde del rango.
