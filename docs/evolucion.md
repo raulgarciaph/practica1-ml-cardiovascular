@@ -141,3 +141,10 @@ Se han estudiado los valores que no pueden existir por la física, por la defini
 - Se descarta el clasificador KNN como modelo, porque no admite pesos de clase.
 
 
+### 2026-11-15 · Métricas, búsqueda de hiperparámetros y regresión logística
+
+- Métricas: **F1 macro** (selección de hiperparámetros), **recall de riesgo alto** (métrica clínica clave: un falso negativo en riesgo alto es el error más grave) y **balanced accuracy**.
+- No se selecciona directamente por el recall de riesgo alto: un modelo que dijera "riesgo alto" a todos tendría recall 1 y sería inútil.
+- Función `evaluar`: `RandomizedSearchCV` (máx. 20 configuraciones) sobre el mismo `cv` de 5 pliegues, con `return_train_score` para detectar sobreajuste.
+- Error: el `Pipeline` de imblearn no admite pipelines anidados como pasos. Se corrige sacando los pasos del preprocesador (`.steps`) para dejar la cadena plana.
+- Regresión logística, en las 4 variantes: F1 macro ≈ 0.65 y recall de riesgo alto ≈ 0.78. Las diferencias entre variantes son menores que la desviación entre pliegues. Sin sobreajuste (train ≈ 0.68).
