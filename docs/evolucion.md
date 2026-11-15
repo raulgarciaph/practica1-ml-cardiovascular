@@ -149,6 +149,7 @@ Se han estudiado los valores que no pueden existir por la física, por la defini
 - Error: el `Pipeline` de imblearn no admite pipelines anidados como pasos. Se corrige sacando los pasos del preprocesador (`.steps`) para dejar la cadena plana.
 - Regresión logística, en las 4 variantes: F1 macro ≈ 0.65 y recall de riesgo alto ≈ 0.78. Las diferencias entre variantes son menores que la desviación entre pliegues. Sin sobreajuste (train ≈ 0.68).
 
+
 ### 2026-11-15 · Árbol, ensambles y elección del modelo final
 
 - Se crea `evaluar_variantes` para evaluar cada modelo en las 4 variantes (mediana/KNN × pesos/SMOTE) sin repetir código. Se usa un apartado del notebook por modelo.
@@ -166,3 +167,10 @@ Se han estudiado los valores que no pueden existir por la física, por la defini
 - Test: F1 macro 0.625, recall de riesgo alto 0.711, balanced accuracy 0.635. Algo por debajo de la CV (efecto de seleccionar el mejor de 20 combinaciones), sin desplome.
 - La clase moderada es la más difícil (F1 0.454). Solo 5 de 90 pacientes de riesgo alto se clasifican como bajo.
 - Los coeficientes son coherentes con la clínica: alcohol, HbA1c, hipertensión y tabaco suben el riesgo; ejercicio y función renal lo bajan. Estatinas y antihipertensivos son marcadores de tratamiento, no causas.
+
+
+### 2026-11-15 · Conclusiones y cierre del modelado
+
+- Cuatro modelos empatan en F1 macro (0.64–0.66) y el árbol queda por debajo (≈ 0.54). Se mantiene la regresión logística como modelo final por estabilidad, poco sobreajuste e interpretabilidad.
+- Que los ensambles no mejoren a un modelo lineal indica que el riesgo se explica como una suma de efectos pequeños de muchas variables.
+- Limitaciones: la clase moderada es difícil de separar, las incoherencias entre variables del EDA no se corrigen porque no se sabe cuál de las dos es la errónea (dataset probablemente sintético). En HistGradientBoosting `min_samples_leaf` quedó en el borde del rango.
