@@ -158,3 +158,11 @@ Se han estudiado los valores que no pueden existir por la física, por la defini
 - AdaBoost: F1 macro 0.615–0.655. Algunas configuraciones fallaron (worse than random), porque los pesos de clase chocan con sus propios pesos. Es el único en el que SMOTE gana a los pesos.
 - Comparación de las 20 combinaciones: las 14 primeras empatan en F1 macro (0.638–0.661, dentro de la desviación).
 - Modelo final: **regresión logística con KNN y pesos**. Empata con Random Forest en F1 macro y recall de riesgo alto, pero su recall es estable en las 4 variantes (0.77–0.78), apenas sobreajusta (0.02 frente a 0.25) y es más simple e interpretable.
+
+
+### 2026-11-15 · Evaluación final con el test
+
+- Se entrena la regresión logística (KNN + pesos, C elegido por CV) con todo el train y se evalúa una única vez con el test.
+- Test: F1 macro 0.625, recall de riesgo alto 0.711, balanced accuracy 0.635. Algo por debajo de la CV (efecto de seleccionar el mejor de 20 combinaciones), sin desplome.
+- La clase moderada es la más difícil (F1 0.454). Solo 5 de 90 pacientes de riesgo alto se clasifican como bajo.
+- Los coeficientes son coherentes con la clínica: alcohol, HbA1c, hipertensión y tabaco suben el riesgo; ejercicio y función renal lo bajan. Estatinas y antihipertensivos son marcadores de tratamiento, no causas.
