@@ -148,3 +148,13 @@ Se han estudiado los valores que no pueden existir por la física, por la defini
 - Función `evaluar`: `RandomizedSearchCV` (máx. 20 configuraciones) sobre el mismo `cv` de 5 pliegues, con `return_train_score` para detectar sobreajuste.
 - Error: el `Pipeline` de imblearn no admite pipelines anidados como pasos. Se corrige sacando los pasos del preprocesador (`.steps`) para dejar la cadena plana.
 - Regresión logística, en las 4 variantes: F1 macro ≈ 0.65 y recall de riesgo alto ≈ 0.78. Las diferencias entre variantes son menores que la desviación entre pliegues. Sin sobreajuste (train ≈ 0.68).
+
+### 2026-11-15 · Árbol, ensambles y elección del modelo final
+
+- Se crea `evaluar_variantes` para evaluar cada modelo en las 4 variantes (mediana/KNN × pesos/SMOTE) sin repetir código. Se usa un apartado del notebook por modelo.
+- Árbol de decisión: F1 macro ≈ 0.54. Es el peor y el que más sobreajusta; la búsqueda eligió hojas de 10–20 pacientes.
+- Random Forest: F1 macro 0.64–0.66. Mejora mucho al árbol, pero empata con la logística. Funciona mejor con pesos que con SMOTE.
+- HistGradientBoosting: F1 macro 0.655–0.661, el más estable entre variantes, pero recall de riesgo alto de 0.68–0.73. Eligió `min_samples_leaf = 40`, el borde del rango (posible mejora: más regularización).
+- AdaBoost: F1 macro 0.615–0.655. Algunas configuraciones fallaron (worse than random), porque los pesos de clase chocan con sus propios pesos. Es el único en el que SMOTE gana a los pesos.
+- Comparación de las 20 combinaciones: las 14 primeras empatan en F1 macro (0.638–0.661, dentro de la desviación).
+- Modelo final: **regresión logística con KNN y pesos**. Empata con Random Forest en F1 macro y recall de riesgo alto, pero su recall es estable en las 4 variantes (0.77–0.78), apenas sobreajusta (0.02 frente a 0.25) y es más simple e interpretable.
